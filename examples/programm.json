@@ -1,0 +1,23 @@
+[
+    {
+        "command": "LOAD_CONST",
+        "B": 850,
+        "C": 537
+    },
+    {
+        "command": "READ",
+        "B": 61,
+        "C": 877
+    },
+    {
+        "command": "WRITE",
+        "B": 194,
+        "C": 153,
+        "D": 485
+    },
+    {
+        "command": "NEG",
+        "B": 588,
+        "C": 1022
+    }
+]
