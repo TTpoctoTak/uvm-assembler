@@ -1,5 +1,8 @@
 """Ассемблер учебной виртуальной машины."""
 
+import json
+
+
 OPCODES = {
     "LOAD_CONST": 63,
     "READ": 92,
@@ -13,3 +16,11 @@ COMMAND_FIELDS = {
     "WRITE": ("B", "C", "D"),
     "NEG": ("B", "C")
 }
+
+
+def read_program(file_path):
+    """Читает исходную программу из JSON-файла."""
+    with open(file_path, "r", encoding="utf-8") as file:
+        program = json.load(file)
+
+    return program
