@@ -24,3 +24,24 @@ def read_program(file_path):
         program = json.load(file)
 
     return program
+
+def translate_command(command):
+    """Преобразует команду в промежуточное представление."""
+    name = command["command"]
+
+    result = {"A": OPCODES[name]}
+
+    for field in COMMAND_FIELDS[name]:
+        result[field] = command[field]
+
+    return result
+
+
+def translate_program(program):
+    """Преобразует все команды исходной программы."""
+    result = []
+
+    for command in program:
+        result.append(translate_command(command))
+
+    return result
