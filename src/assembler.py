@@ -1,7 +1,7 @@
 """Ассемблер учебной виртуальной машины."""
 
-import json
 import argparse
+import json
 
 
 OPCODES = {
@@ -25,7 +25,15 @@ FIELD_BITS = {
     "NEG": {"B": 23, "C": 23}
 }
 
+FIELD_SHIFTS = {
+    "A": 0,
+    "B": 7,
+    "C": 30,
+    "D": 53
+}
+
 MIN_FIELD_VALUE = 0
+COMMAND_SIZE = 12
 
 
 def read_program(file_path):
@@ -81,6 +89,32 @@ def translate_program(program):
     return result
 
 
+def encode_command(command):
+    """Преобразует одну команду в машинный код."""
+    result = 0
+
+    for field, value in command.items():
+        result = result | (value << FIELD_SHIFTS[field])
+
+    return result.to_bytes(COMMAND_SIZE, byteorder="little")
+
+
+def encode_program(program):
+    """Формирует машинный код всей программы."""
+    result = bytearray()
+
+    for command in program:
+        result.extend(encode_command(command))
+
+    return bytes(result)
+
+
+def write_binary(file_path, data):
+    """Записывает машинный код в бинарный файл."""
+    with open(file_path, "wb") as file:
+        file.write(data)
+
+
 def parse_arguments():
     """Обрабатывает аргументы командной строки."""
     parser = argparse.ArgumentParser(
@@ -117,6 +151,18 @@ def print_program(program):
         print(", ".join(fields))
 
 
+def print_binary(data):
+    """Выводит машинный код в шестнадцатеричном формате."""
+    for position in range(0, len(data), COMMAND_SIZE):
+        command = data[position:position + COMMAND_SIZE]
+        values = []
+
+        for value in command:
+            values.append(f"0x{value:02X}")
+
+        print(", ".join(values))
+
+
 def main():
     """Запускает ассемблер."""
     args = parse_arguments()
@@ -124,9 +170,14 @@ def main():
     try:
         program = read_program(args.input)
         result = translate_program(program)
+        binary = encode_program(result)
+
+        write_binary(args.output, binary)
+
+        print(f"Ассемблировано команд: {len(result)}")
 
         if args.test:
-            print_program(result)
+            print_binary(binary)
 
     except (OSError, ValueError) as error:
         print(f"Ошибка: {error}")
